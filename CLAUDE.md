@@ -203,6 +203,12 @@ a versão do Dexie em `openDb()` (`db.version(2).stores(...)` — nunca editar a
   ok). Detecta projeto pausado (DNS do `<ref>.supabase.co` some → NXDOMAIN) e falha com mensagem clara (e-mail do
   GitHub); cai no `ping` se a função ainda não existir; religa a própria tarefa (`gh workflow enable`) por causa
   da regra de 60 dias sem commit. SQL: `atualizacao-2026-10-17-batimento.sql`.
+  **Restauração automática (07/12/2026):** o projeto pausou em 22/11 e 30/11 mesmo com o batimento diário ok. Antes do
+  batimento, a tarefa lê o estado pela API de gerenciamento (`GET api.supabase.com/v1/projects/<ref>`, segredo
+  `SUPABASE_ACCESS_TOKEN` no GitHub, token pessoal do Supabase criado pelo Antonio); se `INACTIVE`, chama
+  `POST …/restore`, espera `ACTIVE_HEALTHY` (até ~12 min) e o DNS voltar. Só falha se o token vencer/não tiver
+  permissão, a restauração for recusada ou não voltar a tempo. Sem o segredo, segue como antes. Token vencido →
+  criar outro em supabase.com/dashboard/account/tokens e trocar o segredo.
   O GitHub desativa workflows agendados em repositório sem commits por 60 dias — reativar em Actions se parar.
 - Dono do projeto: `transfer_project(project, new_owner)` (RPC; aba Equipe → "Tornar dono"; o antigo vira
   editor). `projects.owner_id` agora é `on delete restrict`: apagar no painel uma conta dona de projetos falha.
